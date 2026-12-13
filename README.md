@@ -52,6 +52,7 @@ README này mô tả source application2 đã kiểm tra; không mô tả FastAP
 ```text
 Group404-BookVision/
 ├── README.md
+├── PROMPT_LOGS.md
 └── application2/
     ├── README.txt
     ├── Start_VietOCR.bat
@@ -108,14 +109,18 @@ python -m unittest discover -s . -p "test_*.py"
 
 Các test hiện có kiểm tra nguyên tắc dùng KWE output làm search terms, không fallback sang OCR text khi KWE rỗng, và hành vi của Underthesea NER extractor.
 
-## 8. Dữ liệu và tài liệu đồ án
+## 8. Prompts và nhật ký phát triển
+
+Các prompt đã sử dụng trong quá trình phát triển, thử nghiệm OCR, đánh giá KWE và hoàn thiện application2 được lưu riêng tại **[PROMPT_LOGS.md](PROMPT_LOGS.md)**. Tài liệu gồm 79 prompt thuộc 4 phiên làm việc, sắp xếp theo thời gian; thông tin nhạy cảm và đường dẫn máy cá nhân đã được che/chuẩn hóa.
+
+## 9. Dữ liệu và tài liệu đồ án
 
 - [Thư mục tài liệu và kết quả dự án](https://drive.google.com/drive/folders/1Qtj13t-NRBFRT3NRsuiEvU0yjL82Zu4L)
 - [Thư mục bộ dữ liệu](https://drive.google.com/drive/folders/1ep8QhrWKkkgUMjiLY1K9qmxFmUHF_amT)
 
 Báo cáo đồ án chứa thông tin học thuật, danh sách thành viên, phân công và kết quả thực nghiệm chi tiết.
 
-## 9. Lưu ý
+## 10. Lưu ý
 
 Bản source-only không bao gồm Python runtime, site-packages, DLL, cache hoặc trọng số model. Các thành phần này được cài đặt/tải riêng theo hướng dẫn. Không đưa môi trường ảo, cache, API key, token hoặc dữ liệu không được phép công khai vào repository.
 
