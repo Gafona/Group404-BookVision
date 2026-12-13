@@ -90,10 +90,10 @@ python -m unittest discover -s . -p "test_*.py"
 
 Báo cáo đã trình bày danh sách thành viên, phân công, dataset, phương pháp đánh giá, bảng kết quả OCR/KWE, phân tích và kết luận. Vì vậy repository không lặp lại các bảng và nội dung báo cáo trong một tài liệu kết quả riêng.
 
-## Phạm vi và lưu ý về phiên bản
+## Phạm vi phiên bản mã nguồn
 
-README này mô tả đúng **source application2 hiện đang được lưu trong repository**. Source snapshot hiện tại có Streamlit, PaddleOCR, VietOCR, Underthesea và Google Books API. Không thấy module FastAPI, Google Custom Search JSON API hoặc GPT API trong cây source đã upload.
+Trong repository này, nhóm chia sẻ phiên bản **application2** mà nhóm đã phát triển. Ở phiên bản này, nhóm sử dụng Streamlit cho giao diện, PaddleOCR và VietOCR cho OCR, Underthesea cho KWE và Google Books API để tra cứu sách.
 
-Trong báo cáo, nhóm mô tả kiến trúc rộng hơn gồm FastAPI, Google Search/Google Books và GPT API dự phòng. Hai mô tả này hiện chưa đồng nhất hoàn toàn; không nên xem các thành phần chỉ được nêu trong báo cáo là đã có trong source snapshot này.
+Trong báo cáo, nhóm có trình bày thêm kiến trúc FastAPI, Google Search/Google Books và GPT API dự phòng. Tuy nhiên, các thành phần FastAPI, Google Custom Search JSON API và GPT API chưa nằm trong phần mã nguồn application2 được đưa lên repository lần này. Nhóm ghi rõ điểm này để người đọc phân biệt giữa nội dung trình bày trong báo cáo và phiên bản mã nguồn được chia sẻ tại đây.
 
-Bản source-only không bao gồm Python runtime, site-packages, DLL, cache hoặc trọng số model. Các thành phần cần thiết được cài đặt/tải riêng theo hướng dẫn ở trên.
+Để giảm dung lượng, nhóm không đưa Python runtime, các thư viện đã cài (site-packages), DLL, cache và trọng số model vào repository. Khi chạy dự án, người dùng cài các thư viện và tải model theo hướng dẫn ở trên.
