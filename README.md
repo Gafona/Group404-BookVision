@@ -5,94 +5,118 @@
 
 ## 1. Giới thiệu
 
-**BookVision** là ứng dụng hỗ trợ nhận diện sách và tra cứu thông tin thư mục từ hình ảnh bìa sách. Người dùng cung cấp ảnh bìa; hệ thống xử lý ảnh, trích xuất văn bản, xác định các thông tin quan trọng như tên sách và tác giả, sau đó sử dụng các dịch vụ tìm kiếm để truy xuất thông tin liên quan.
+**BookVision** là ứng dụng nhận diện nội dung trên ảnh bìa sách, trích xuất thông tin và từ khóa, sau đó tra cứu các đầu sách liên quan trên Google Books.
 
-Đề tài tập trung khảo sát và kết hợp các kỹ thuật **OCR (Optical Character Recognition)**, **trích xuất từ khóa (Keyword Extraction — KWE)** và **tìm kiếm thông tin** trong một ứng dụng có giao diện trực quan.
+Repository lưu mã nguồn phiên bản **application2**. Đây là phiên bản làm lại, trong đó thay đổi quan trọng là cơ chế trích xuất từ khóa bằng **Underthesea NER + noun phrases** và nguyên tắc chọn cụm truy vấn từ kết quả trích xuất, thay vì đưa toàn bộ văn bản OCR vào truy vấn.
 
-## 2. Chức năng chính
+## 2. Chức năng hiện có trong source
 
-- Nhận ảnh bìa sách làm đầu vào.
-- Phát hiện vùng chứa văn bản và nhận diện ký tự trên ảnh.
-- Trích xuất từ khóa, ưu tiên những vùng văn bản có khả năng là tiêu đề sách.
-- Tìm kiếm và tổng hợp thông tin sách từ các nguồn dữ liệu trực tuyến.
-- Hiển thị kết quả thông qua giao diện ứng dụng.
+- Tải ảnh bìa sách (JPG, JPEG, PNG, WEBP, BMP).
+- Phát hiện vùng văn bản bằng PaddleOCR và nhận dạng bằng VietOCR.
+- Gom các vùng OCR gần nhau, sắp xếp theo thứ tự đọc và xếp hạng cụm theo diện tích bounding box.
+- Trích xuất tên sách, tác giả, nhà xuất bản và ISBN bằng quy tắc.
+- Trích xuất thực thể và cụm danh từ bằng Underthesea.
+- Dùng cụm từ khóa xếp hạng cao nhất làm truy vấn Google Books; các cụm còn lại hỗ trợ xếp hạng lại kết quả.
+- Cho phép người dùng xem/chỉnh cụm truy vấn trước khi tìm kiếm và hiển thị metadata sách.
 
-## 3. Công nghệ và phương pháp
+## 3. Nguyên tắc chọn dữ liệu và truy vấn
 
-| Thành phần | Công nghệ / phương pháp |
+Theo mã nguồn application2:
+
+1. Văn bản OCR được gom thành các nhóm dựa trên vị trí bounding box.
+2. Các nhóm được xếp hạng theo diện tích bounding box; nhóm lớn hơn được ưu tiên khi suy ra trường tiêu đề.
+3. Khi tạo nguồn đầu vào cho KWE, các dòng mang nhãn tác giả, nhà xuất bản, người dịch và ISBN bị loại khỏi tập ứng viên.
+4. UndertheseaNerExtractor trích xuất named entities và noun phrases, ưu tiên thực thể, loại trùng và giới hạn số lượng từ khóa.
+5. search_terms chỉ lấy phần tử đầu tiên của danh sách keywords. Nếu KWE không trả về từ khóa, truy vấn không tự động fallback sang toàn bộ OCR text.
+6. Sau một lần gọi Google Books API, các từ khóa còn lại được dùng để rerank kết quả cục bộ; không tạo thêm truy vấn API cho từng từ khóa.
+
+Chi tiết nằm trong VietOCRApp/ocr_pipeline.py, VietOCRApp/app/kwe/, VietOCRApp/app/text_grouping.py, VietOCRApp/google_books.py và các file test.
+
+## 4. Công nghệ
+
+| Thành phần | Công nghệ trong source |
 |---|---|
 | Ngôn ngữ | Python |
-| Backend | FastAPI |
-| Frontend | Streamlit |
-| Phát hiện vùng văn bản (OCR Detection) | PaddleOCR — DBNet |
-| Nhận diện văn bản (OCR Recognition) | VietOCR |
-| Trích xuất từ khóa | Underthesea (NER), cụm danh từ và trọng số theo vùng văn bản |
-| Tra cứu thông tin | Google Custom Search JSON API, Google Books API |
-| Hỗ trợ xử lý bổ sung | GPT API (tùy chọn) |
+| Giao diện | Streamlit |
+| OCR detection | PaddleOCR |
+| OCR recognition | VietOCR |
+| Keyword extraction | Underthesea NER + noun phrases |
+| Tra cứu sách | Google Books Volumes API |
+| Xử lý ảnh | OpenCV, Pillow, NumPy |
+| Cấu hình OCR | YAML |
 
-Hệ thống sử dụng thông tin vị trí/kích thước vùng văn bản trên ảnh để hỗ trợ xác định nội dung nổi bật, đặc biệt là tiêu đề sách.
+README này mô tả source application2 đã kiểm tra; không mô tả FastAPI, Google Custom Search hoặc GPT API là thành phần đang được triển khai trong source này.
 
-## 4. Quy trình xử lý tổng quát
-
-1. **Tiếp nhận ảnh:** người dùng tải ảnh bìa sách lên ứng dụng.
-2. **Phát hiện văn bản:** mô hình DBNet xác định các vùng có chứa văn bản.
-3. **Nhận diện ký tự:** VietOCR đọc nội dung văn bản từ các vùng đã phát hiện.
-4. **Trích xuất từ khóa:** Underthesea và các quy tắc xử lý cụm danh từ xác định những cụm từ quan trọng; thông tin vùng ảnh được dùng để ưu tiên tiêu đề.
-5. **Tra cứu:** hệ thống sử dụng các từ khóa để tìm thông tin qua Google Custom Search và Google Books; GPT API có thể được dùng như một phương án hỗ trợ tùy cấu hình.
-6. **Hiển thị:** kết quả tra cứu được trả về giao diện Streamlit.
-
-## 5. Dữ liệu và đánh giá
-
-Trong quá trình thực nghiệm, nhóm xây dựng bộ dữ liệu gồm **30 ảnh bìa sách**, kèm Ground Truth phục vụ đánh giá OCR và trích xuất từ khóa.
-
-Các tiêu chí được sử dụng trong báo cáo gồm:
-
-- **Character Multiset F1:** đánh giá mức độ khớp của nội dung ký tự được nhận diện.
-- **Token Fuzzy F1:** đánh giá mức độ khớp của các token, có xét độ tương đồng chuỗi.
-- Khi đánh giá thông tin sách, điểm khớp được tính theo trọng số **70% tiêu đề** và **30% tác giả**, với ngưỡng tương đồng Levenshtein được nêu trong báo cáo là **0.75**.
-
-Dữ liệu, Ground Truth và kết quả thực nghiệm được lưu tại thư mục Google Drive dùng chung của nhóm:
-
-- [Thư mục tài liệu và kết quả dự án](https://drive.google.com/drive/folders/1Qtj13t-NRBFRT3NRsuiEvU0yjL82Zu4L)
-- [Thư mục bộ dữ liệu](https://drive.google.com/drive/folders/1ep8QhrWKkkgUMjiLY1K9qmxFmUHF_amT)
-
-## 6. Cài đặt và chạy chương trình
-
-Mã nguồn dự án đang được nhóm tập hợp vào repository này. Hướng dẫn cài đặt và chạy chi tiết sẽ được cập nhật đồng bộ với cấu trúc mã nguồn thực tế.
-
-Ứng dụng sử dụng một số dịch vụ API bên ngoài. Khi thiết lập môi trường chạy, người dùng cần tự cấu hình các API key tương ứng; **không đưa API key, mật khẩu hoặc thông tin bí mật vào repository**. GPT API là thành phần hỗ trợ tùy chọn.
-
-## 7. Cấu trúc repository dự kiến
-
-Cấu trúc thư mục sẽ được hoàn thiện theo đúng mã nguồn được đưa lên:
+## 5. Cấu trúc repository
 
 ```text
 Group404-BookVision/
 ├── README.md
-├── .gitignore
-├── .env.example
-├── requirements.txt
-├── backend/              # FastAPI và xử lý nghiệp vụ
-├── frontend/             # Giao diện Streamlit
-├── data/                 # Chỉ chứa dữ liệu mẫu được phép công khai
-└── docs/                 # Tài liệu kỹ thuật và hướng dẫn
+└── application2/
+    ├── README.txt
+    ├── Start_VietOCR.bat
+    ├── Install_Underthesea.bat
+    └── VietOCRApp/
+        ├── README.md
+        ├── requirements.txt
+        ├── streamlit_app.py
+        ├── ocr_pipeline.py
+        ├── google_books.py
+        ├── app/
+        │   ├── text_grouping.py
+        │   └── kwe/
+        ├── configs/
+        └── test_*.py
 ```
 
-> Đây là cấu trúc định hướng; tên thư mục và tệp sẽ được điều chỉnh theo source code thực tế, tránh tạo các thư mục rỗng hoặc hướng dẫn không khớp với dự án.
+## 6. Cài đặt và chạy trên Windows
 
-## 8. Thông tin học thuật
+Yêu cầu: Windows, Python 3.10 hoặc 3.11 và Internet để tải model OCR ở lần chạy đầu tiên cũng như tra cứu Google Books.
 
-- **Tên đề tài:** Xây dựng ứng dụng nhận diện và tìm kiếm thông tin sách từ ảnh bìa.
-- **Học phần:** Nhập môn Công nghệ Thông tin.
-- **Lớp:** 26C04.
-- **Nhóm:** Group 404.
-- **Đơn vị:** Trường Đại học Khoa học Tự nhiên, Đại học Quốc gia Thành phố Hồ Chí Minh.
-- **Năm học:** 2026–2027, Học kỳ 1.
+Mở PowerShell tại thư mục application2/VietOCRApp:
 
-Danh sách thành viên, phân công công việc và tài liệu báo cáo chi tiết được trình bày trong báo cáo đồ án của nhóm.
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py
+```
+
+Mở địa chỉ local Streamlit hiển thị trong terminal, tải ảnh bìa và chọn **Nhận dạng và trích từ khóa**. Tham khảo thêm application2/VietOCRApp/README.md.
+
+Hai file BAT ở thư mục gốc được thiết kế cho bản portable có kèm Python runtime; bản source-only trong repository không bao gồm runtime đó.
+
+### Google Books API key (không bắt buộc)
+
+Ứng dụng có thể gọi Google Books API không cần API key. Nếu gặp HTTP 429 hoặc muốn dùng quota của dự án Google Cloud, đặt biến môi trường trước khi chạy:
+
+```powershell
+$env:GOOGLE_BOOKS_API_KEY = "your-api-key"
+python -m streamlit run streamlit_app.py
+```
+
+Không commit API key hoặc thông tin bí mật vào repository.
+
+## 7. Kiểm thử
+
+Tại thư mục application2/VietOCRApp, sau khi cài dependency:
+
+```powershell
+python -m unittest discover -s . -p "test_*.py"
+```
+
+Các test hiện có kiểm tra nguyên tắc dùng KWE output làm search terms, không fallback sang OCR text khi KWE rỗng, và hành vi của Underthesea NER extractor.
+
+## 8. Dữ liệu và tài liệu đồ án
+
+- [Thư mục tài liệu và kết quả dự án](https://drive.google.com/drive/folders/1Qtj13t-NRBFRT3NRsuiEvU0yjL82Zu4L)
+- [Thư mục bộ dữ liệu](https://drive.google.com/drive/folders/1ep8QhrWKkkgUMjiLY1K9qmxFmUHF_amT)
+
+Báo cáo đồ án chứa thông tin học thuật, danh sách thành viên, phân công và kết quả thực nghiệm chi tiết.
 
 ## 9. Lưu ý
 
-- Repository này phục vụ mục đích học tập và trình bày đồ án của Nhóm 404.
-- Không commit file môi trường `.env`, API key, token, dữ liệu cá nhân hoặc dữ liệu có hạn chế chia sẻ.
-- Thông tin cài đặt chỉ được xem là hoàn chỉnh khi đã được kiểm tra trên source code thực tế.
+Bản source-only không bao gồm Python runtime, site-packages, DLL, cache hoặc trọng số model. Các thành phần này được cài đặt/tải riêng theo hướng dẫn. Không đưa môi trường ảo, cache, API key, token hoặc dữ liệu không được phép công khai vào repository.
+
+Repository phục vụ mục đích học tập và trình bày đồ án của Nhóm 404.
