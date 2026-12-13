@@ -9,11 +9,11 @@
 
 `Ảnh bìa → OCR → KWE → Search`
 
-Mục tiêu là nhận dạng văn bản trên bìa sách, trích xuất thông tin quan trọng như tiêu đề và tác giả, sau đó dùng thông tin đó để tra cứu ấn phẩm.
+Ứng dụng nhận dạng văn bản trên bìa sách, trích xuất các cụm từ khóa quan trọng rồi dùng chúng để tra cứu thông tin sách.
 
-Repository này lưu mã nguồn **application2** cùng nhật ký prompt trong quá trình phát triển.
+Repository này lưu mã nguồn phiên bản **application2** và các prompt nhóm đã sử dụng trong quá trình phát triển.
 
-## Công nghệ trong source application2
+## Công nghệ sử dụng
 
 | Thành phần | Công nghệ |
 |---|---|
@@ -37,6 +37,7 @@ Group404-BookVision/
     ├── Start_VietOCR.bat
     ├── Install_Underthesea.bat
     └── VietOCRApp/
+        ├── .gitignore
         ├── README.md
         ├── requirements.txt
         ├── streamlit_app.py
@@ -65,14 +66,14 @@ Sau khi Streamlit khởi động, mở địa chỉ local được hiển thị 
 
 ### Google Books API key
 
-Ứng dụng có thể gọi Google Books API mà không cần API key. Nếu gặp HTTP 429 hoặc cần dùng quota của dự án Google Cloud, có thể cấu hình biến môi trường:
+Ứng dụng có thể gọi Google Books API mà không cần API key. Nếu gặp HTTP 429 hoặc muốn dùng quota của dự án Google Cloud, có thể cấu hình biến môi trường:
 
 ```powershell
 $env:GOOGLE_BOOKS_API_KEY = "your-api-key"
 python -m streamlit run streamlit_app.py
 ```
 
-Không commit API key hoặc thông tin bí mật vào repository.
+Không đưa API key hoặc thông tin bí mật vào repository.
 
 ## Kiểm thử
 
@@ -82,18 +83,20 @@ Tại thư mục `application2/VietOCRApp`:
 python -m unittest discover -s . -p "test_*.py"
 ```
 
+Hai file `.bat` được giữ lại cho bản đóng gói portable có kèm thư mục `Python` và `models`. Các thư mục này không nằm trong bản source đăng trên GitHub, vì vậy khi tải repository về, nhóm khuyến nghị chạy theo hướng dẫn tạo môi trường ảo ở trên thay vì chạy trực tiếp các file `.bat`.
+
 ## Tài liệu đồ án và prompt
 
-- [PROMPT_LOGS.md](PROMPT_LOGS.md): các prompt được ghi lại trong quá trình phát triển và thử nghiệm.
-- [Thư mục tài liệu, báo cáo và kết quả thực nghiệm](https://drive.google.com/drive/folders/1Qtj13t-NRBFRT3NRsuiEvU0yjL82Zu4L)
+- [PROMPT_LOGS.md](PROMPT_LOGS.md): prompt trong quá trình phát triển và thử nghiệm.
+- [Thư mục tài liệu và báo cáo đồ án](https://drive.google.com/drive/folders/1Qtj13t-NRBFRT3NRsuiEvU0yjL82Zu4L)
 - [Thư mục dataset 30 ảnh bìa sách](https://drive.google.com/drive/folders/1ep8QhrWKkkgUMjiLY1K9qmxFmUHF_amT)
 
-Báo cáo đã trình bày danh sách thành viên, phân công, dataset, phương pháp đánh giá, bảng kết quả OCR/KWE, phân tích và kết luận. Vì vậy repository không lặp lại các bảng và nội dung báo cáo trong một tài liệu kết quả riêng.
+Báo cáo đã trình bày danh sách thành viên, phân công, dataset, phương pháp đánh giá, bảng kết quả OCR/KWE và phần phân tích. Vì vậy nhóm không lặp lại các nội dung này trong README.
 
 ## Phạm vi phiên bản mã nguồn
 
-Trong repository này, nhóm chia sẻ phiên bản **application2** mà nhóm đã phát triển. Ở phiên bản này, nhóm sử dụng Streamlit cho giao diện, PaddleOCR và VietOCR cho OCR, Underthesea cho KWE và Google Books API để tra cứu sách.
+Trong repository này, nhóm chia sẻ phiên bản **application2**. Phiên bản này sử dụng Streamlit cho giao diện, PaddleOCR và VietOCR cho OCR, Underthesea cho KWE và Google Books API để tra cứu sách.
 
-Trong báo cáo, nhóm có trình bày thêm kiến trúc FastAPI, Google Search/Google Books và GPT API dự phòng. Tuy nhiên, các thành phần FastAPI, Google Custom Search JSON API và GPT API chưa nằm trong phần mã nguồn application2 được đưa lên repository lần này. Nhóm ghi rõ điểm này để người đọc phân biệt giữa nội dung trình bày trong báo cáo và phiên bản mã nguồn được chia sẻ tại đây.
+Trong báo cáo, nhóm có trình bày thêm kiến trúc FastAPI, Google Search/Google Books và GPT API dự phòng. Các thành phần FastAPI, Google Custom Search JSON API và GPT API chưa nằm trong phần mã nguồn application2 được đưa lên repository lần này. Nhóm ghi rõ để người đọc phân biệt nội dung trình bày trong báo cáo với phiên bản mã nguồn được chia sẻ tại đây.
 
-Để giảm dung lượng, nhóm không đưa Python runtime, các thư viện đã cài (site-packages), DLL, cache và trọng số model vào repository. Khi chạy dự án, người dùng cài các thư viện và tải model theo hướng dẫn ở trên.
+Để giảm dung lượng, nhóm không đưa Python runtime, các thư viện đã cài, DLL, cache và trọng số model vào repository. Khi chạy dự án, người dùng cài thư viện và tải model theo hướng dẫn ở trên.

@@ -1,21 +1,13 @@
-VIETOCR APPLICATION 2
+VIETOCR APPLICATION 2 — SOURCE EDITION
 
-This version uses Underthesea NER + noun phrases for keyword extraction and
-Google Books for book lookup. It includes its own Python runtime and OCR
-model cache; it can run independently from the original application folder.
+This folder contains the source code for the Streamlit book-cover recognition
+application. It uses PaddleOCR for text detection, VietOCR for text recognition,
+Underthesea NER + noun phrases for keyword extraction, and Google Books for lookup.
 
-First run:
-1. Double-click Start_VietOCR.bat.
-2. Upload a book-cover image and select "Nhan dang va trich tu khoa".
-3. Review the search phrase and select "Tim tren Google Books".
+To run this source edition, install Python 3.11 and follow the instructions in
+VietOCRApp/README.md. The source-only repository does not include the portable
+Python runtime, installed packages, DLL files, OCR model weights, or model cache.
 
-The app calls the Google Books API automatically. Internet access is required;
-an API key is optional. Run Install_Underthesea.bat only if the launcher says
-Underthesea is missing.
-
-If Google returns HTTP 429, configure GOOGLE_BOOKS_API_KEY in the environment
-before starting the app to use your Google Cloud project's API quota. In
-PowerShell opened in this folder:
-
-    $env:GOOGLE_BOOKS_API_KEY = "your-api-key"
-    .\Start_VietOCR.bat
+The Start_VietOCR.bat and Install_Underthesea.bat files in the parent folder
+belong to the separate portable package. They expect application2/Python and
+application2/models directories, which are not included in this source edition.

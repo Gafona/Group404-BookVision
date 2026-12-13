@@ -1,40 +1,27 @@
-# VietOCR Book Cover App - Underthesea edition
+# BookVision — application2
 
-Standalone Streamlit application for recognizing book-cover text, extracting
-title/author/publisher and Underthesea named entities/noun phrases, and
-searching Google Books.
+Đây là phiên bản ứng dụng Streamlit dùng để nhận dạng chữ trên ảnh bìa sách, trích xuất từ khóa bằng Underthesea NER + noun phrases và tra cứu sách qua Google Books.
 
-The OCR pipeline and Google Books lookup match the original `application`.
-Keyword extraction uses Underthesea NER + noun phrases instead of RAKE.
+## Công nghệ
 
-## Portable application2 folder
+- PaddleOCR: phát hiện vùng văn bản trên ảnh.
+- VietOCR: nhận dạng chữ trong từng vùng.
+- Underthesea NER + noun phrases: trích xuất các cụm từ khóa.
+- Google Books Volumes API: tra cứu sách và trả về thông tin ấn phẩm.
+- Streamlit: giao diện tải ảnh, xem kết quả OCR, chỉnh truy vấn và tra cứu.
 
-The outer `application2` folder includes its own Python runtime and OCR model
-cache. It runs independently from the neighboring `application` folder.
-Start the app with `Start_VietOCR.bat`. Run `Install_Underthesea.bat` only if
-the launcher reports that Underthesea is missing.
+## Cách hoạt động
 
-## Google Books lookup
+1. Tải ảnh bìa sách lên ứng dụng.
+2. PaddleOCR phát hiện các vùng có chữ.
+3. VietOCR nhận dạng nội dung trong từng vùng; vùng có độ tin cậy thấp được thử nhận dạng lại sau khi tăng tương phản, làm nét và phóng to.
+4. Các vùng OCR được gom nhóm theo khoảng cách và sắp xếp theo thứ tự đọc.
+5. Underthesea NER + noun phrases trích xuất tối đa 5 cụm từ khóa.
+6. Cụm từ khóa xếp hạng cao nhất được điền vào ô tìm kiếm. Các cụm còn lại được dùng để xếp hạng lại kết quả Google Books đã trả về.
 
-After OCR, review or edit the suggested search phrase and select
-**Tìm trên Google Books**. The app calls the Google Books volumes API once,
-then locally reranks the returned books using the extracted keywords. An API
-key is not required for normal use; internet access is required.
+## Cài đặt và chạy từ source trên Windows
 
-Keyword extraction uses Underthesea NER + noun phrases. The editable search
-query is prefilled only with the highest-ranked extracted phrase; OCR text
-groups are not added. The remaining extracted phrases rerank the results from
-that same API request. Search results are cached for 10 minutes.
-
-## Requirements
-
-- Python 3.10 or 3.11
-- Internet access on the first OCR run so PaddleOCR and VietOCR can download
-  their model weights
-
-## Run on Windows
-
-From this folder in PowerShell:
+Yêu cầu Python 3.11. Mở PowerShell tại thư mục này:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -44,34 +31,31 @@ python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-Then open the local URL printed by Streamlit. Upload a book-cover image and
-select **Nhận dạng và trích từ khóa** to run OCR.
+Mở địa chỉ local mà Streamlit hiển thị trong terminal.
 
-If OCR reports `No module named 'torch'`, stop Streamlit, install the updated
-requirements with `python -m pip install -r requirements.txt`, then start
-the app again. The VietOCR package does not declare Torch as an install
-dependency, so this project lists Torch and TorchVision explicitly. Setuptools
-is also kept below version 81 because VietOCR's `gdown` dependency still
-imports `pkg_resources`, which newer Setuptools versions removed.
+Lần chạy OCR đầu tiên có thể cần tải model của PaddleOCR và VietOCR, vì vậy cần kết nối Internet. Thiết bị có CUDA phù hợp có thể được dùng; nếu không, ứng dụng chạy trên CPU.
 
-For text crops with recognition confidence below `0.65`, the app retries OCR
-after locally improving contrast, sharpening edges, and enlarging small text.
-The original crop remains the fallback if the retry scores no better.
+### Google Books API key
 
-Google Books search uses only Underthesea-extracted phrases as the editable
-query. OCR groups stay separate during extraction so adjacent text blocks are
-not merged into one long phrase.
-A `429` response means Google is rate-limiting requests; wait before retrying.
-To use a Google Cloud project's quota, enable the Google Books API, create an
-API key, and set it in PowerShell before starting Streamlit:
+API key không bắt buộc cho các lượt gọi thông thường. Nếu gặp HTTP 429 hoặc muốn sử dụng quota của dự án Google Cloud, đặt biến môi trường trước khi chạy:
 
 ```powershell
 $env:GOOGLE_BOOKS_API_KEY = "your-api-key"
-& ".\Start_VietOCR.bat"
+python -m streamlit run streamlit_app.py
 ```
 
-Keep the key private; do not commit it to the repository.
+Không commit API key vào GitHub.
 
-PaddlePaddle installation can vary by hardware. If installing its default
-package is not suitable for your CPU/GPU, install the matching PaddlePaddle
-build for your system before installing the remaining requirements.
+## Kiểm thử
+
+```powershell
+python -m unittest discover -s . -p "test_*.py"
+```
+
+## Lưu ý về bản source trên GitHub
+
+Repository chỉ chứa mã nguồn và file cấu hình cần thiết. Python runtime, thư viện đã cài, DLL, cache và trọng số model không được đưa lên GitHub để tránh làm repository quá nặng.
+
+Hai file `Start_VietOCR.bat` và `Install_Underthesea.bat` ở thư mục cha dành cho bản portable có kèm thư mục `application2/Python` và `application2/models`. Các thư mục đó không có trong bản source-only trên GitHub, nên hãy chạy theo hướng dẫn tạo môi trường ảo ở trên khi tải source.
+
+Trong bản portable, `Install_Underthesea.bat` thực tế cài toàn bộ dependency trong `requirements.txt`, không chỉ riêng Underthesea.
